@@ -176,41 +176,7 @@
     </div>
   </section>
 
-  <section style="border-top: 1px solid #1e293b; padding-top: 48px;">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px;">
-      <h2>MediCloud Santé — SMSI ISO/IEC 27001:2022 &amp; SOC Splunk</h2>
-      <a href="https://github.com" target="_blank" class="btn btn-secondary">Code &amp; Dossier SMSI sur GitHub ↗</a>
-    </div>
-    <p class="sec-desc">Implémentation End-to-End d'un SMSI (Périmètre, PSSI, Analyse des risques ISO 27005, Déclaration d'Applicabilité, Procédure ISO 27035) appuyée par un lab Docker centralisant les journaux Santé vers <strong>Splunk Enterprise</strong> pour fournir les preuves techniques d'audit (Clause 9.2). <em>(Cliquez sur une capture pour l'agrandir)</em></p>
-    <div class="featured-card">
-      <div class="img-wrap" onclick="zoomImg('05-dashboard-soc-medicloud.png')">
-        <img src="05-dashboard-soc-medicloud.png" alt="Dashboard SOC MediCloud ISO 27001">
-      </div>
-      <div class="card-body">
-        <span class="tag">Vue Globale SOC • Supervision ISO/IEC 27001:2022</span>
-        <h3>Dashboard SOC MediCloud — Corrélation Temps Réel &amp; Conformité Annexe A</h3>
-        <p>Tableau de bord centralisant les détections critiques sur l'infrastructure Santé : tentatives de force brute SSH, élévations de privilèges, exports massifs de dossiers patients et protection des journaux d'audit.</p>
-      </div>
-    </div>
-
-    <div class="gallery-grid">      <div class="card">
-        <div class="img-box" onclick="zoomImg('01-alerte-bruteforce-ssh.png')"><img src="01-alerte-bruteforce-ssh.png" alt="Force Brute SSH"></div>
-        <div class="card-body"><span class="tag">Contrôle ISO A.8.5 / A.8.16 • MITRE T1110</span><h3>Détection d'Attaque par Force Brute SSH</h3><p>Corrélation SPL sur <code>auth.log</code> identifiant les tentatives répétées d'authentification échouées depuis une IP externe avec sévérité P2.</p></div>
-      </div>
-      <div class="card">
-        <div class="img-box" onclick="zoomImg('02-alerte-elevation-privileges.png')"><img src="02-alerte-elevation-privileges.png" alt="Elevation Sudo"></div>
-        <div class="card-body"><span class="tag">Contrôle ISO A.5.18 / A.8.16 • MITRE T1548.003</span><h3>Surveillance des Privilèges &amp; Élévation Sudo</h3><p>Alerte critique (P1) déclenchée lors de l'exécution de commandes privilégiées <code>USER=root</code> sur des fichiers sensibles (<code>/etc/shadow</code>).</p></div>
-      </div>
-      <div class="card">
-        <div class="img-box" onclick="zoomImg('03-alerte-exfiltration-patients.png')"><img src="03-alerte-exfiltration-patients.png" alt="Exfiltration Dossiers"></div>
-        <div class="card-body"><span class="tag">Contrôle ISO A.5.15 / A.8.16 • Protection Santé (RGPD)</span><h3>Détection d'Exfiltration de Dossiers Médicaux</h3><p>Analyse volumétrique sur <code>patients-api.log</code> remontant tout export massif anormal de dossiers patients afin de garantir le secret médical.</p></div>
-      </div>
-      <div class="card">
-        <div class="img-box" onclick="zoomImg('04-alerte-suppression-logs.png')"><img src="04-alerte-suppression-logs.png" alt="Integrite Logs"></div>
-        <div class="card-body"><span class="tag">Contrôle ISO A.8.15 / A.8.17 • MITRE T1070.002</span><h3>Protection &amp; Intégrité des Journaux d'Audit</h3><p>Détection en temps réel de toute tentative d'effacement des journaux système (<code>rm -rf /var/log</code>) pour préserver la piste d'audit.</p></div>
-      </div>
-    </div>
-  </section>
+  
 
   <section>
     <h2>Autres Réalisations</h2>
@@ -255,5 +221,6 @@
 </script>
 </body>
 </html>
+
 
 
