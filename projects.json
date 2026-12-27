@@ -3,8 +3,9 @@
     "title": "Investigation Numérique Windows (DFIR) — Analyse Mémoire & Artefacts",
     "tag": "DFIR • Volatility 3 • WinPmem64 • MITRE ATT&CK",
     "description": "Acquisition RAM à chaud (WinPmem64), chaîne de conservation SHA-256, analyse forensique sous Volatility 3 (détection PowerShell Base64 caché et persistance Registre), cartographie MITRE ATT&CK et règles de détection KQL / Sigma.",
-    "githubUrl": "https://https://github.comjosue235-koue/windows-dfir-lab",
+    "githubUrl": "https://https://github.com",
     "image": ""
   }
 ]
+
 
