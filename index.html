@@ -199,8 +199,11 @@
     </div>
     <p class="sec-desc">Travaux pratiques et analyses forensiques ajoutés depuis l'interface web.</p>
     <div id="admin-panel" class="admin-form">
-      <form id="add-project-form" class="admin-grid">
-        <input type="password" id="gh-token" class="admin-input" placeholder="Token GitHub (github_pat_...)" required>
+            <form id="add-project-form" class="admin-grid">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="password" id="gh-token" class="admin-input" placeholder="Token GitHub (mémorisé automatiquement après 1er envoi)" required>
+          <button type="button" id="clear-token-btn" class="btn btn-secondary" style="white-space:nowrap;font-size:12px;padding:10px 12px;" title="Supprimer le token enregistré dans ce navigateur">Oublier token</button>
+        </div>
         <input type="text" id="proj-title" class="admin-input" placeholder="Titre du projet" required>
         <input type="text" id="proj-tag" class="admin-input" placeholder="Tags (ex: DFIR • Volatility 3)" required>
         <textarea id="proj-desc" rows="3" class="admin-input" placeholder="Description du travail..." required></textarea>
@@ -266,9 +269,21 @@
     grid.innerHTML = list.map(p => '<div class="card">' + (p.image ? '<div class="img-box" onclick="zoomImg(\'' + p.image + '\')"><img src="' + p.image + '"></div>' : '') + '<div class="card-body"><span class="tag">' + (p.tag || 'Lab') + '</span><h3>' + p.title + '</h3><p>' + p.description + '</p><a href="' + p.githubUrl + '" target="_blank" class="card-link">Voir le projet ↗</a></div></div>').join('');
   }
 
+    const tokenInput = document.getElementById("gh-token");
+  const savedToken = localStorage.getItem("portfolio_gh_token");
+  if (savedToken) tokenInput.value = savedToken;
+
+  document.getElementById("clear-token-btn").onclick = () => {
+    localStorage.removeItem("portfolio_gh_token");
+    tokenInput.value = "";
+    msg.textContent = "Token supprimé de ce navigateur.";
+    msg.style.color = "#94a3b8";
+  };
+
   document.getElementById("add-project-form").onsubmit = async (e) => {
     e.preventDefault();
-    const token = document.getElementById("gh-token").value.trim();
+    const token = tokenInput.value.trim();
+    localStorage.setItem("portfolio_gh_token", token);
     const title = document.getElementById("proj-title").value.trim();
     const tag = document.getElementById("proj-tag").value.trim();
     const description = document.getElementById("proj-desc").value.trim();
@@ -300,6 +315,7 @@
 </script>
 </body>
 </html>
+
 
 
 
