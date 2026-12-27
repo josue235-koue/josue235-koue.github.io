@@ -197,10 +197,10 @@
 
     <section style="border-top: 1px solid #1e293b; padding-top: 48px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2>Laboratoires DFIR &amp; Réalisations</h2>
+      <h2 id="dfir-sec-title" style="display:none;">Laboratoires DFIR &amp; Réalisations</h2>
       <button id="toggle-admin-btn" class="btn btn-secondary" style="cursor:pointer;">+ Mode Admin</button>
     </div>
-    <p class="sec-desc">Travaux pratiques et analyses forensiques ajoutés depuis l'interface web.</p>
+    <p id="dfir-sec-desc" class="sec-desc" style="display:none;">Travaux pratiques et analyses forensiques ajoutés depuis l'interface web.</p>
     <div id="admin-panel" class="admin-form">
             <form id="add-project-form" class="admin-grid">
         <div style="display:flex;gap:8px;align-items:center;">
@@ -272,7 +272,11 @@
   async function loadProjects() {
     const r = await fetch("projects.json?t=" + Date.now());
     if (!r.ok) return;
-    const list = await r.json();
+        const list = await r.json();
+    const t = document.getElementById("dfir-sec-title");
+    const d = document.getElementById("dfir-sec-desc");
+    if (t) t.style.display = list.length ? "block" : "none";
+    if (d) d.style.display = list.length ? "block" : "none";
         grid.innerHTML = list.map((p, idx) => '<div class="card">' + (p.image ? '<div class="img-box" onclick="zoomImg(\'' + p.image + '\')"><img src="' + p.image + '"></div>' : '') + '<div class="card-body"><span class="tag">' + (p.tag || 'Lab') + '</span><h3>' + p.title + '</h3><p>' + p.description + '</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;"><a href="' + p.githubUrl + '" target="_blank" class="card-link" style="padding-top:0;margin-top:0;">Voir le projet ↗</a><button type="button" class="delete-btn" onclick="deleteProject(' + idx + ')">Supprimer</button></div></div></div>').join('');
   }
 
@@ -348,6 +352,7 @@
 </script>
 </body>
 </html>
+
 
 
 
