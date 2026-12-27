@@ -280,7 +280,7 @@
       const h = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
       let image = "";
       if (file) {
-        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(file); });
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1][1]); fr.readAsDataURL(file); });
         image = "lab-" + Date.now() + "-" + file.name.replace(/\s+/g, "_");
         await fetch(API_URL + image, { method: "PUT", headers: h, body: JSON.stringify({ message: "Add " + image, content: b64 }) });
       }
@@ -300,6 +300,7 @@
 </script>
 </body>
 </html>
+
 
 
 
