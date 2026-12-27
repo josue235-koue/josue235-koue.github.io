@@ -48,6 +48,10 @@
   /* Zoom plein écran au clic */
   #lightbox { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
   #lightbox img { max-width: 95%; max-height: 92vh; border-radius: 8px; border: 1px solid #334155; }
+  .admin-form { background: #0f172a; border: 1px solid #38bdf8; border-radius: 14px; padding: 24px; margin-bottom: 32px; display: none; }
+  .admin-grid { display: grid; gap: 14px; }
+  .admin-input { width: 100%; background: #070b14; border: 1px solid #334155; color: #f8fafc; padding: 11px 14px; border-radius: 8px; font-size: 14px; }
+  .card-link { margin-top: auto; padding-top: 14px; display: inline-block; color: #38bdf8; font-size: 13.5px; font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -188,6 +192,27 @@
 
   
 
+    <section style="border-top: 1px solid #1e293b; padding-top: 48px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2>Laboratoires DFIR &amp; Réalisations</h2>
+      <button id="toggle-admin-btn" class="btn btn-secondary" style="cursor:pointer;">+ Mode Admin</button>
+    </div>
+    <p class="sec-desc">Travaux pratiques et analyses forensiques ajoutés depuis l'interface web.</p>
+    <div id="admin-panel" class="admin-form">
+      <form id="add-project-form" class="admin-grid">
+        <input type="password" id="gh-token" class="admin-input" placeholder="Token GitHub (github_pat_...)" required>
+        <input type="text" id="proj-title" class="admin-input" placeholder="Titre du projet" required>
+        <input type="text" id="proj-tag" class="admin-input" placeholder="Tags (ex: DFIR • Volatility 3)" required>
+        <textarea id="proj-desc" rows="3" class="admin-input" placeholder="Description du travail..." required></textarea>
+        <input type="url" id="proj-link" class="admin-input" placeholder="Lien GitHub du projet" required>
+        <input type="file" id="proj-image" accept="image/*" style="color:#e2e8f0;">
+        <button type="submit" class="btn btn-primary" style="width:fit-content;border:none;cursor:pointer;">Publier sur GitHub</button>
+        <p id="status-msg" style="font-size:13.5px;"></p>
+      </form>
+    </div>
+    <div id="dynamic-projects-grid" class="gallery-grid"></div>
+  </section>
+
   <section>
     <h2>Autres Réalisations</h2>
     <p class="sec-desc">Projets complémentaires en réponse aux incidents et supervision SIEM/XDR.</p>
@@ -228,9 +253,54 @@
     document.getElementById('lightbox-img').src = src;
     document.getElementById('lightbox').style.display = 'flex';
   }
+  const API_URL = ["https://", "https://github.com"].join("");
+  const grid = document.getElementById("dynamic-projects-grid");
+  const panel = document.getElementById("admin-panel");
+  const msg = document.getElementById("status-msg");
+  document.getElementById("toggle-admin-btn").onclick = () => panel.style.display = panel.style.display === "block" ? "none" : "block";
+
+  async function loadProjects() {
+    const r = await fetch("projects.json?t=" + Date.now());
+    if (!r.ok) return;
+    const list = await r.json();
+    grid.innerHTML = list.map(p => '<div class="card">' + (p.image ? '<div class="img-box" onclick="zoomImg(\'' + p.image + '\')"><img src="' + p.image + '"></div>' : '') + '<div class="card-body"><span class="tag">' + (p.tag || 'Lab') + '</span><h3>' + p.title + '</h3><p>' + p.description + '</p><a href="' + p.githubUrl + '" target="_blank" class="card-link">Voir le projet ↗</a></div></div>').join('');
+  }
+
+  document.getElementById("add-project-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const token = document.getElementById("gh-token").value.trim();
+    const title = document.getElementById("proj-title").value.trim();
+    const tag = document.getElementById("proj-tag").value.trim();
+    const description = document.getElementById("proj-desc").value.trim();
+    const githubUrl = document.getElementById("proj-link").value.trim();
+    const file = document.getElementById("proj-image").files[0];
+    msg.textContent = "Publication en cours...";
+    msg.style.color = "#38bdf8";
+    try {
+      const h = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
+      let image = "";
+      if (file) {
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(file); });
+        image = "lab-" + Date.now() + "-" + file.name.replace(/\s+/g, "_");
+        await fetch(API_URL + image, { method: "PUT", headers: h, body: JSON.stringify({ message: "Add " + image, content: b64 }) });
+      }
+      const fRes = await fetch(API_URL + "projects.json", { headers: h });
+      const fData = await fRes.json();
+      const arr = JSON.parse(decodeURIComponent(escape(atob(fData.content))));
+      arr.unshift({ title, tag, description, githubUrl, image });
+      const up = await fetch(API_URL + "projects.json", { method: "PUT", headers: h, body: JSON.stringify({ message: "Add " + title, content: btoa(unescape(encodeURIComponent(JSON.stringify(arr, null, 2)))), sha: fData.sha }) });
+      if (!up.ok) throw new Error("Token invalide ou permission refusée.");
+      msg.textContent = "Publié ! Actualisation dans 30s.";
+      msg.style.color = "#34d399";
+      e.target.reset();
+      setTimeout(loadProjects, 4000);
+    } catch (err) { msg.textContent = "Erreur : " + err.message; msg.style.color = "#f87171"; }
+  };
+  loadProjects();
 </script>
 </body>
 </html>
+
 
 
 
